@@ -12,12 +12,12 @@ Host calls tool → Server returns result → Host renders resource UI → UI re
 
 ## Example Apps
 
-| App | Description | Default Port |
-|-----|-------------|:------------:|
-| [Colour Picker](colour-picker-mcp/) | Interactive colour picker with hex/RGB/HSL support | 3001 |
-| [Weather App](mcp-weather-app/) | Weather forecasts using Open-Meteo API | 3002 |
-| [Flight Status](flight-status-mcp/) | Real-time flight status lookup | 3003 |
-| [Flamegraph Profiler](flamegraph-profiler-mcp/) | Go application CPU/memory profiling with interactive flamegraphs | 3003 |
+| App                                             | Description                                                      | Default Port |
+| ----------------------------------------------- | ---------------------------------------------------------------- | :----------: |
+| [Colour Picker](colour-picker-mcp/)             | Interactive colour picker with hex/RGB/HSL support               |     3001     |
+| [Weather App](mcp-weather-app/)                 | Weather forecasts using Open-Meteo API                           |     3002     |
+| [Flight Status](flight-status-mcp/)             | Real-time flight status lookup                                   |     3003     |
+| [Flamegraph Profiler](flamegraph-profiler-mcp/) | Go application CPU/memory profiling with interactive flamegraphs |     3003     |
 
 Each app has its own README with detailed documentation.
 
@@ -62,6 +62,7 @@ npm start
 The terminal will confirm the server is running and print the local URL (e.g. `http://localhost:3001/mcp`).
 
 > **Tip:** To run multiple apps at the same time, open a separate terminal for each one. The Flight Status and Flamegraph Profiler apps both default to port 3003, so set a custom port for one of them if you need both running simultaneously:
+>
 > ```bash
 > PORT=3004 npm start
 > ```
@@ -99,31 +100,32 @@ Then open Copilot Chat in **Agent mode** and the tools will be available automat
 
 #### Claude Desktop
 
-Add the server to your Claude Desktop config file:
+To use these apps with Claude Desktop, you'll need to expose your local server to the internet and configure a custom connector:
 
-- **macOS:** `~/Library/Application Support/Claude/claude_desktop_config.json`
-- **Windows:** `%APPDATA%\Claude\claude_desktop_config.json`
+##### 1. Allow external connections
 
-```json
-{
-  "mcpServers": {
-    "colour-picker-mcp": {
-      "url": "http://localhost:3001/mcp"
-    }
-  }
-}
+Update your server to accept connections from any host by setting `host: "0.0.0.0"` in your app:
+
+```typescript
+const app = createMcpExpressApp({ host: "0.0.0.0" });
 ```
 
-Restart Claude Desktop after saving the config.
+##### 2. Expose your server using Cloudflare Tunnel
+
+Follow the [Cloudflare Tunnel instructions](#cloudflare-tunnel) below to expose your local server to the internet. You'll receive a public URL like `https://<your-tunnel>.trycloudflare.com`.
+
+##### 3. Add the custom connector to Claude Desktop
+
+Add the server to your Claude Desktop using Custom Connector section.
 
 ### 4. Use the tools
 
 Once connected, ask your AI host to use the tool. For example:
 
-- *"Pick a colour"* → triggers the `pick-colour` tool
-- *"What's the weather in London?"* → triggers the `get-weather` tool
-- *"Check the status of flight BA123"* → triggers the `get-flight-status` tool
-- *"Profile the app at ./sample-app/main.go"* → triggers the `profile-app` tool
+- _"Pick a colour"_ → triggers the `pick-colour` tool
+- _"What's the weather in London?"_ → triggers the `get-weather` tool
+- _"Check the status of flight BA123"_ → triggers the `get-flight-status` tool
+- _"Profile the app at ./sample-app/main.go"_ → triggers the `profile-app` tool
 
 ## Connecting Remotely
 
@@ -138,7 +140,7 @@ Expose your local server to the internet using [Cloudflare Tunnel](https://devel
 npm start
 
 # In another terminal, create a tunnel
-cloudflared tunnel --url http://localhost:<port>
+npx cloudflared tunnel --url http://localhost:<port>
 ```
 
 Then use the generated URL in your MCP config:
@@ -264,6 +266,7 @@ Each app follows a consistent structure:
 ### Building Your Own MCP App
 
 See [SKILL.md](SKILL.md) for comprehensive guidance on:
+
 - Tool + Resource pattern
 - Framework selection (React, Vanilla JS, Vue, etc.)
 - Host styling integration
